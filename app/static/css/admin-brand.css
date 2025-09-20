@@ -1,0 +1,252 @@
+/* Amantin and Kasei Community Bank Ltd - Brand Style Guide */
+
+:root {
+    /* Primary Brand Colors */
+    --primary-bank-blue: #1e4a6b;      /* Deep professional blue - primary brand color */
+    --secondary-bank-gold: #d4af37;     /* Elegant gold - secondary accent color */
+    --tertiary-bank-green: #2d5a3d;     /* Forest green - trust and stability */
+    --accent-teal: #4a9b9b;             /* Teal - modern digital accent */
+    
+    /* Supporting Colors */
+    --light-bank-gray: #f5f7fa;         /* Light gray backgrounds */
+    --medium-bank-gray: #6c7b88;        /* Medium gray text */
+    --dark-bank-blue: #0f2537;          /* Dark blue for emphasis */
+    --white: #ffffff;                    /* Pure white */
+    --success-green: #28a745;           /* Success states */
+    --warning-amber: #ffc107;           /* Warning states */
+    --error-red: #dc3545;               /* Error states */
+    
+    /* Brand Gradients */
+    --primary-gradient: linear-gradient(135deg, var(--primary-bank-blue) 0%, var(--accent-teal) 100%);
+    --secondary-gradient: linear-gradient(135deg, var(--primary-bank-blue) 0%, var(--tertiary-bank-green) 100%);
+    --navbar-gradient: linear-gradient(135deg, var(--primary-bank-blue) 0%, var(--dark-bank-blue) 100%);
+    
+    /* Shadows */
+    --shadow-light: 0 2px 10px rgba(30, 74, 107, 0.1);
+    --shadow-medium: 0 4px 15px rgba(30, 74, 107, 0.2);
+    --shadow-heavy: 0 6px 20px rgba(30, 74, 107, 0.3);
+    
+    /* Border Radius */
+    --border-radius-sm: 8px;
+    --border-radius-md: 12px;
+    --border-radius-lg: 16px;
+    
+    /* Transitions */
+    --transition-fast: 0.2s ease;
+    --transition-medium: 0.3s ease;
+    --transition-slow: 0.5s ease;
+}
+
+/* Global Brand Styles */
+body {
+    background: var(--primary-gradient);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+}
+
+/* Navigation Styles */
+.navbar {
+    background: var(--navbar-gradient) !important;
+    box-shadow: var(--shadow-medium);
+}
+
+.navbar-brand {
+    font-weight: bold;
+    color: var(--white) !important;
+}
+
+.nav-link {
+    color: rgba(255, 255, 255, 0.9) !important;
+    transition: var(--transition-medium);
+}
+
+.nav-link:hover, .nav-link.active {
+    color: var(--secondary-bank-gold) !important;
+    transform: translateY(-1px);
+}
+
+/* Card Styles */
+.stat-card {
+    background: var(--secondary-gradient);
+    color: var(--white);
+    border-radius: var(--border-radius-lg);
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-medium);
+    border: 1px solid var(--secondary-bank-gold);
+    transition: var(--transition-medium);
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-heavy);
+}
+
+.stat-card h3 {
+    color: var(--secondary-bank-gold);
+    font-weight: bold;
+}
+
+.quick-action-card {
+    border-radius: var(--border-radius-md);
+    border: 2px solid var(--light-bank-gray);
+    transition: var(--transition-medium);
+    cursor: pointer;
+    background: var(--white);
+}
+
+.quick-action-card:hover {
+    box-shadow: var(--shadow-heavy);
+    transform: translateY(-3px);
+    border-color: var(--secondary-bank-gold);
+}
+
+.card-header {
+    background: linear-gradient(90deg, var(--light-bank-gray) 0%, var(--white) 100%);
+    border-bottom: 2px solid var(--secondary-bank-gold);
+}
+
+.card-header h2, .card-header h5 {
+    color: var(--primary-bank-blue);
+}
+
+/* Text Colors */
+.text-primary {
+    color: var(--primary-bank-blue) !important;
+}
+
+.text-bank-blue {
+    color: var(--primary-bank-blue) !important;
+}
+
+.text-bank-gold {
+    color: var(--secondary-bank-gold) !important;
+}
+
+.text-bank-green {
+    color: var(--tertiary-bank-green) !important;
+}
+
+.text-bank-teal {
+    color: var(--accent-teal) !important;
+}
+
+.text-bank-gray {
+    color: var(--medium-bank-gray) !important;
+}
+
+/* Button Styles */
+.btn-primary {
+    background-color: var(--primary-bank-blue);
+    border-color: var(--primary-bank-blue);
+    transition: var(--transition-medium);
+}
+
+.btn-primary:hover {
+    background-color: var(--dark-bank-blue);
+    border-color: var(--dark-bank-blue);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-medium);
+}
+
+.btn-secondary {
+    background-color: var(--secondary-bank-gold);
+    border-color: var(--secondary-bank-gold);
+    color: var(--dark-bank-blue);
+    font-weight: 600;
+}
+
+.btn-secondary:hover {
+    background-color: #b8941f;
+    border-color: #b8941f;
+    color: var(--dark-bank-blue);
+}
+
+.btn-success {
+    background-color: var(--tertiary-bank-green);
+    border-color: var(--tertiary-bank-green);
+}
+
+.btn-success:hover {
+    background-color: #1e3e29;
+    border-color: #1e3e29;
+}
+
+/* Form Styles */
+.form-control:focus {
+    border-color: var(--secondary-bank-gold);
+    box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.25);
+}
+
+.form-select:focus {
+    border-color: var(--secondary-bank-gold);
+    box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.25);
+}
+
+/* Alert Styles */
+.alert-success {
+    background-color: rgba(45, 90, 61, 0.1);
+    border-color: var(--tertiary-bank-green);
+    color: var(--tertiary-bank-green);
+}
+
+.alert-info {
+    background-color: rgba(74, 155, 155, 0.1);
+    border-color: var(--accent-teal);
+    color: var(--accent-teal);
+}
+
+.alert-warning {
+    background-color: rgba(212, 175, 55, 0.1);
+    border-color: var(--secondary-bank-gold);
+    color: #b8941f;
+}
+
+/* Table Styles */
+.table th {
+    background-color: var(--primary-bank-blue);
+    color: var(--white);
+    border: none;
+}
+
+.table-striped > tbody > tr:nth-child(odd) > td {
+    background-color: rgba(30, 74, 107, 0.05);
+}
+
+/* Badge Styles */
+.badge.bg-primary {
+    background-color: var(--primary-bank-blue) !important;
+}
+
+.badge.bg-success {
+    background-color: var(--tertiary-bank-green) !important;
+}
+
+.badge.bg-info {
+    background-color: var(--accent-teal) !important;
+}
+
+.badge.bg-warning {
+    background-color: var(--secondary-bank-gold) !important;
+    color: var(--dark-bank-blue) !important;
+}
+
+/* Loading States */
+.spinner-border-primary {
+    color: var(--primary-bank-blue);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .navbar-brand {
+        font-size: 1rem;
+    }
+    
+    .stat-card {
+        margin-bottom: 15px;
+    }
+    
+    .quick-action-card {
+        margin-bottom: 15px;
+    }
+}

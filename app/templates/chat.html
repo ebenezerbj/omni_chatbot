@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amantin and Kasei Community Bank Ltd - AI Customer Service Assistant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/chat.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/admin-brand.css') }}" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('main.index') }}">
+                <img src="{{ url_for('static', filename='amantin_logo.png') }}" alt="Amantin and Kasei Community Bank" height="32" class="me-2">
+                Amantin and Kasei Community Bank Ltd
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('main.index') }}">Chat</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.about') }}">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.features') }}">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.help_page') }}">Help</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    {% if user_type == 'guest' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.login') }}">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.register') }}">Sign Up</a>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.dashboard') }}">Dashboard</a>
+                    </li>
+                    {% if user_type == 'admin' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.dashboard') }}">Admin</a>
+                    </li>
+                    {% endif %}
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Chat Interface -->
+    <div class="container-fluid chat-container">
+        <div class="row h-100">
+            <!-- Sidebar with Info -->
+            <div class="col-md-3 col-lg-2 sidebar">
+                <div class="sidebar-content">
+                    <h5>
+                        <img src="{{ url_for('static', filename='amantin_logo.png') }}" alt="Amantin" height="20" class="me-2">
+                        Amantin Assistant
+                    </h5>
+                    <p class="small text-muted">
+                        Your trusted Amantin AI assistant is here to help with all your financial needs 24/7.
+                    </p>
+                    
+                    <div class="mt-4">
+                        <h6>Services Available:</h6>
+                        <ul class="feature-list">
+                            <li><i class="fas fa-credit-card"></i> Account Management</li>
+                            <li><i class="fas fa-chart-line"></i> Transaction History</li>
+                            <li><i class="fas fa-shield-alt"></i> Security & Fraud Help</li>
+                            <li><i class="fas fa-user-tie"></i> Specialist Escalation</li>
+                        </ul>
+                    </div>
+
+                    <div class="mt-4">
+                        <h6>Quick Actions:</h6>
+                        <div class="quick-actions">
+                            <button class="btn btn-outline-primary btn-sm mb-2" onclick="sendQuickMessage('What is my account balance?')">
+                                <i class="fas fa-wallet"></i> Account Balance
+                            </button>
+                            <button class="btn btn-outline-primary btn-sm mb-2" onclick="sendQuickMessage('Show me my recent transactions')">
+                                <i class="fas fa-list"></i> Recent Transactions
+                            </button>
+                            <button class="btn btn-outline-primary btn-sm mb-2" onclick="sendQuickMessage('I need help with loan information')">
+                                <i class="fas fa-hand-holding-medical"></i> Loan Information
+                            </button>
+                            <button class="btn btn-outline-primary btn-sm mb-2" onclick="sendQuickMessage('I want to speak to a banking specialist')">
+                                <i class="fas fa-user-tie"></i> Banking Specialist
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Area -->
+            <div class="col-md-9 col-lg-10 chat-area">
+                <div class="chat-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4>
+                                <img src="{{ url_for('static', filename='amantin_logo.png') }}" alt="Amantin" height="24" class="me-2">
+                                Amantin Customer Service
+                            </h4>
+                            <small class="text-muted">
+                                Connected as: {{ user_type|title }} • Secure Financial Chat
+                                <span class="status-indicator online"></span>
+                                <span id="status-text">Online</span>
+                            </small>
+                        </div>
+                        <div class="chat-controls">
+                            <button class="btn btn-outline-secondary btn-sm" onclick="clearChat()" title="Clear Chat">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                            <button class="btn btn-outline-primary btn-sm" onclick="escalateToHuman()" title="Connect to Specialist">
+                                <i class="fas fa-user-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Messages Container -->
+                <div class="chat-messages" id="chat-messages">
+                    <div class="welcome-message">
+                        <div class="message bot-message">
+                            <div class="message-avatar">
+                                <img src="{{ url_for('static', filename='amantin_logo.png') }}" alt="Amantin" height="24" class="rounded-circle">
+                            </div>
+                            <div class="message-content">
+                                <div class="message-bubble">
+                                    <p>💼 Welcome to Amantin Financial Services! I'm your AI assistant, here to help with all your financial needs and banking questions.</p>
+                                    <p>I can assist you with account inquiries, transactions, loan information, investment services, and more. How may I help you today?</p>
+                                </div>
+                                <div class="message-time">
+                                    <small class="text-muted">Just now</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Typing Indicator -->
+                <div class="typing-indicator" id="typing-indicator" style="display: none;">
+                    <div class="message bot-message">
+                        <div class="message-avatar">
+                            <img src="{{ url_for('static', filename='amantin_logo.png') }}" alt="Amantin" height="24" class="rounded-circle">
+                        </div>
+                        <div class="message-content">
+                            <div class="typing-animation">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Replies Area -->
+                <div class="quick-replies-container" id="quick-replies-container" style="display: none;">
+                    <div class="quick-replies" id="quick-replies">
+                        <!-- Quick reply buttons will be added dynamically -->
+                    </div>
+                </div>
+
+                <!-- Chat Input -->
+                <div class="chat-input">
+                    <form id="chat-form" class="d-flex align-items-center">
+                        <div class="input-group">
+                            <input 
+                                type="text" 
+                                class="form-control" 
+                                id="message-input" 
+                                placeholder="Type your message here..." 
+                                maxlength="1000"
+                                autocomplete="off"
+                            >
+                            <button class="btn btn-primary" type="submit" id="send-button">
+                                <i class="fas fa-paper-plane"></i>
+                                <span class="d-none d-sm-inline"> Send</span>
+                            </button>
+                        </div>
+                        <div class="input-controls ms-2">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleVoiceInput()" title="Voice Input">
+                                <i class="fas fa-microphone" id="voice-icon"></i>
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- Character Counter -->
+                    <div class="character-counter">
+                        <small class="text-muted">
+                            <span id="char-count">0</span>/1000 characters
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Satisfaction Survey Modal -->
+    <div class="modal fade" id="satisfactionModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">How was your experience?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="satisfaction-form">
+                        <div class="mb-3">
+                            <label class="form-label">Overall Satisfaction:</label>
+                            <div class="rating-stars">
+                                <i class="fas fa-star" data-rating="1"></i>
+                                <i class="fas fa-star" data-rating="2"></i>
+                                <i class="fas fa-star" data-rating="3"></i>
+                                <i class="fas fa-star" data-rating="4"></i>
+                                <i class="fas fa-star" data-rating="5"></i>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="satisfaction-comment" class="form-label">Comments (optional):</label>
+                            <textarea class="form-control" id="satisfaction-comment" rows="3" placeholder="Tell us about your experience..."></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Communication Clarity:</label>
+                                <select class="form-select" id="communication-clarity">
+                                    <option value="">Select...</option>
+                                    <option value="1">Poor</option>
+                                    <option value="2">Fair</option>
+                                    <option value="3">Good</option>
+                                    <option value="4">Very Good</option>
+                                    <option value="5">Excellent</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Response Helpfulness:</label>
+                                <select class="form-select" id="response-helpfulness">
+                                    <option value="">Select...</option>
+                                    <option value="1">Not Helpful</option>
+                                    <option value="2">Somewhat Helpful</option>
+                                    <option value="3">Helpful</option>
+                                    <option value="4">Very Helpful</option>
+                                    <option value="5">Extremely Helpful</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Resolution Satisfaction:</label>
+                                <select class="form-select" id="resolution-satisfaction">
+                                    <option value="">Select...</option>
+                                    <option value="1">Unsatisfied</option>
+                                    <option value="2">Somewhat Satisfied</option>
+                                    <option value="3">Satisfied</option>
+                                    <option value="4">Very Satisfied</option>
+                                    <option value="5">Completely Satisfied</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Skip</button>
+                    <button type="button" class="btn btn-primary" onclick="submitSatisfactionSurvey()">Submit Feedback</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Escalation Confirmation Modal -->
+    <div class="modal fade" id="escalationModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Connect with Human Agent</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Would you like to escalate this conversation to a human customer service representative?</p>
+                    <div class="mb-3">
+                        <label for="escalation-reason" class="form-label">Reason (optional):</label>
+                        <textarea class="form-control" id="escalation-reason" rows="2" placeholder="Please describe why you need human assistance..."></textarea>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        A human agent will join this conversation to provide personalized assistance.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="confirmEscalation()">Connect with Agent</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+    
+    <script>
+        // Initialize chat with session data
+        window.chatApp = new ChatApp({
+            sessionId: '{{ session_id }}',
+            userType: '{{ user_type }}',
+            apiBaseUrl: '/api'
+        });
+    </script>
+</body>
+</html>

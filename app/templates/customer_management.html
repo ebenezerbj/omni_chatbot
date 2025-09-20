@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Management - Amantin Financial Services</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --amantin-primary: #2c3e50;
+            --amantin-secondary: #3498db;
+            --amantin-success: #27ae60;
+            --amantin-warning: #f39c12;
+            --amantin-danger: #e74c3c;
+            --amantin-light: #f8f9fa;
+        }
+
+        body {
+            background-color: var(--amantin-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--amantin-primary), var(--amantin-secondary));
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+            color: white !important;
+        }
+
+        .main-container {
+            margin-top: 2rem;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--amantin-secondary), var(--amantin-primary));
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 1.25rem;
+        }
+
+        .btn-amantin {
+            background: linear-gradient(135deg, var(--amantin-secondary), var(--amantin-primary));
+            border: none;
+            color: white;
+            border-radius: 25px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-amantin:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+            color: white;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--amantin-secondary);
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+
+        .table {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .table thead th {
+            background: var(--amantin-primary);
+            color: white;
+            border: none;
+            font-weight: 600;
+            padding: 1rem;
+        }
+
+        .table tbody td {
+            padding: 1rem;
+            vertical-align: middle;
+        }
+
+        .status-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-active { background: var(--amantin-success); color: white; }
+        .status-inactive { background: var(--amantin-warning); color: white; }
+        .status-suspended { background: var(--amantin-danger); color: white; }
+
+        .search-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .customer-form {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .section-title {
+            color: var(--amantin-primary);
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--amantin-secondary);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            color: var(--amantin-secondary);
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--amantin-secondary), var(--amantin-primary));
+            color: white;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .customer-details {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .detail-group {
+            margin-bottom: 1rem;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--amantin-primary);
+        }
+
+        .detail-value {
+            color: #495057;
+        }
+
+        /* Import Interface Styles */
+        .upload-area {
+            border: 3px dashed var(--amantin-secondary);
+            border-radius: 15px;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: linear-gradient(135deg, #f8f9fa, #ffffff);
+        }
+
+        .upload-area:hover {
+            border-color: var(--amantin-primary);
+            background: linear-gradient(135deg, #ffffff, #f1f3f4);
+            transform: scale(1.02);
+        }
+
+        .upload-area.drag-over {
+            border-color: var(--amantin-success);
+            background: linear-gradient(135deg, #d4edda, #f8f9fa);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--amantin-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .upload-text p {
+            margin-bottom: 0.5rem;
+            color: var(--amantin-primary);
+        }
+
+        .upload-text p:first-child {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .file-info {
+            background: var(--amantin-light);
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .file-details {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .file-details i {
+            color: var(--amantin-success);
+            font-size: 1.5rem;
+        }
+
+        .import-progress {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .import-results {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .template-item {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .template-item:hover {
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .template-icon {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .template-icon i {
+            font-size: 2rem;
+            color: var(--amantin-secondary);
+        }
+
+        .template-info h6 {
+            color: var(--amantin-primary);
+            font-weight: 600;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--amantin-primary);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-top: 0.25rem;
+        }
+
+        .import-container {
+            padding: 2rem;
+        }
+
+        .templates-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 2rem;
+        }
+
+        .upload-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-card h6 {
+            color: var(--amantin-primary);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .result-card p {
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .result-card p:last-child {
+            margin-bottom: 0;
+        }
+
+        .analytics-container {
+            padding: 2rem;
+        }
+
+        .analytics-chart-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+        }
+
+        .analytics-chart-card .card-header {
+            background: linear-gradient(135deg, var(--amantin-secondary), var(--amantin-primary));
+            color: white;
+            border-radius: 15px 15px 0 0;
+            padding: 1rem 1.25rem;
+        }
+
+        .analytics-chart-card .card-header h6 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .quick-stat-card {
+            background: linear-gradient(135deg, #ffffff, #f8f9fa);
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            border-left: 5px solid var(--amantin-secondary);
+        }
+
+        .quick-stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--amantin-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .quick-stat-label {
+            font-size: 0.875rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .insight-item-quick {
+            background: #ffffff;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .insight-icon-quick {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-size: 1rem;
+        }
+
+        .insight-icon-quick.success {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--amantin-success);
+        }
+
+        .insight-icon-quick.info {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--amantin-secondary);
+        }
+
+        .insight-icon-quick.warning {
+            background: rgba(243, 156, 18, 0.1);
+            color: var(--amantin-warning);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <img src="{{ url_for('static', filename='amantin_logo.png') }}" alt="Amantin" height="32" class="me-2">
+                Amantin Financial Services - Customer Management
+            </a>
+            <div class="ms-auto">
+                <a href="/analytics" class="btn btn-outline-light me-2">
+                    <i class="fas fa-chart-bar"></i> Analytics
+                </a>
+                <a href="/" class="btn btn-outline-light">
+                    <i class="fas fa-comments"></i> Back to Chat
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container main-container">
+        <!-- Success/Error Messages -->
+        <div id="alertContainer"></div>
+
+        <!-- Tabs Navigation -->
+        <ul class="nav nav-tabs mb-4" id="customerTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="search-tab" data-bs-toggle="tab" data-bs-target="#search-panel" type="button" role="tab">
+                    <i class="fas fa-search"></i> Search Customers
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="create-tab" data-bs-toggle="tab" data-bs-target="#create-panel" type="button" role="tab">
+                    <i class="fas fa-user-plus"></i> Create Customer
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="import-tab" data-bs-toggle="tab" data-bs-target="#import-panel" type="button" role="tab">
+                    <i class="fas fa-file-excel"></i> Import Data
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="analytics-tab" data-bs-toggle="tab" data-bs-target="#analytics-panel" type="button" role="tab">
+                    <i class="fas fa-chart-bar"></i> Analytics
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="customerTabContent">
+            <!-- Search Panel -->
+            <div class="tab-pane fade show active" id="search-panel" role="tabpanel">
+                <div class="search-container">
+                    <h3 class="section-title">
+                        <i class="fas fa-search"></i> Search Customers
+                    </h3>
+                    <form id="searchForm">
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Customer Type</label>
+                                <select class="form-select" id="searchCustomerType">
+                                    <option value="">All Types</option>
+                                    <option value="individual">Individual</option>
+                                    <option value="corporate">Corporate</option>
+                                    <option value="joint">Joint</option>
+                                    <option value="trust">Trust</option>
+                                    <option value="organization">Organization</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">First Name</label>
+                                <input type="text" class="form-control" id="searchFirstName" placeholder="Enter first name">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Surname</label>
+                                <input type="text" class="form-control" id="searchSurname" placeholder="Enter surname">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" id="searchEmail" placeholder="Enter email">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Account Number</label>
+                                <input type="text" class="form-control" id="searchAccountNumber" placeholder="Enter account number">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Account Status</label>
+                                <select class="form-select" id="searchAccountStatus">
+                                    <option value="">All Status</option>
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                    <option value="suspended">Suspended</option>
+                                    <option value="closed">Closed</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="frozen">Frozen</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Branch</label>
+                                <input type="text" class="form-control" id="searchBranch" placeholder="Enter branch">
+                            </div>
+                            <div class="col-md-3 mb-3 d-flex align-items-end">
+                                <button type="submit" class="btn btn-amantin me-2">
+                                    <i class="fas fa-search"></i> Search
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" id="clearSearch">
+                                    <i class="fas fa-eraser"></i> Clear
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Search Results -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-users"></i> Customer Results
+                            <span class="badge bg-light text-dark ms-2" id="resultCount">0</span>
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="loading" id="searchLoading">
+                            <i class="fas fa-spinner fa-spin fa-2x"></i>
+                            <p class="mt-2">Searching customers...</p>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table" id="customersTable">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Name/Company</th>
+                                        <th>Email</th>
+                                        <th>Account Number</th>
+                                        <th>Account Type</th>
+                                        <th>Status</th>
+                                        <th>Balance</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customersTableBody">
+                                    <!-- Results will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Create Panel -->
+            <div class="tab-pane fade" id="create-panel" role="tabpanel">
+                <div class="customer-form">
+                    <h3 class="section-title">
+                        <i class="fas fa-user-plus"></i> Create New Customer
+                    </h3>
+                    <form id="createCustomerForm">
+                        <!-- Customer Type Selection -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Customer Type *</label>
+                                <select class="form-select" id="customerType" required>
+                                    <option value="">Select Customer Type</option>
+                                    <option value="individual">Individual</option>
+                                    <option value="corporate">Corporate</option>
+                                    <option value="joint">Joint</option>
+                                    <option value="trust">Trust</option>
+                                    <option value="organization">Organization</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Personal Information (for individuals) -->
+                        <div id="personalInfo" style="display: none;">
+                            <h5 class="section-title">Personal Information</h5>
+                            <div class="row">
+                                <div class="col-md-2">
+                                    <label class="form-label">Title</label>
+                                    <select class="form-select" id="title">
+                                        <option value="">Select</option>
+                                        <option value="Mr">Mr</option>
+                                        <option value="Mrs">Mrs</option>
+                                        <option value="Ms">Ms</option>
+                                        <option value="Dr">Dr</option>
+                                        <option value="Prof">Prof</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">First Name *</label>
+                                    <input type="text" class="form-control" id="firstName" placeholder="Enter first name">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Middle Name</label>
+                                    <input type="text" class="form-control" id="middleName" placeholder="Enter middle name">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Surname *</label>
+                                    <input type="text" class="form-control" id="surname" placeholder="Enter surname">
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Gender</label>
+                                    <select class="form-select" id="gender">
+                                        <option value="">Select Gender</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                        <option value="other">Other</option>
+                                        <option value="prefer_not_to_say">Prefer not to say</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Date of Birth</label>
+                                    <input type="date" class="form-control" id="dateOfBirth">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Company Information (for corporate) -->
+                        <div id="companyInfo" style="display: none;">
+                            <h5 class="section-title">Company Information</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="form-label">Company Name *</label>
+                                    <input type="text" class="form-control" id="companyName" placeholder="Enter company name">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Company Registration Number *</label>
+                                    <input type="text" class="form-control" id="companyNumber" placeholder="Enter company number">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Identification Information -->
+                        <h5 class="section-title">Identification Information</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">ID Type *</label>
+                                <select class="form-select" id="idType" required>
+                                    <option value="">Select ID Type</option>
+                                    <option value="national_id">National ID</option>
+                                    <option value="passport">Passport</option>
+                                    <option value="drivers_license">Driver's License</option>
+                                    <option value="social_security">Social Security</option>
+                                    <option value="tax_id">Tax ID</option>
+                                    <option value="company_registration">Company Registration</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">ID Number *</label>
+                                <input type="text" class="form-control" id="idNumber" placeholder="Enter ID number" required>
+                            </div>
+                        </div>
+
+                        <!-- Address Information -->
+                        <h5 class="section-title">Address Information</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">Home Address</label>
+                                <textarea class="form-control" id="homeAddress" rows="3" placeholder="Enter home address"></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Postal Address</label>
+                                <textarea class="form-control" id="postalAddress" rows="3" placeholder="Enter postal address"></textarea>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Country *</label>
+                                <input type="text" class="form-control" id="country" placeholder="Enter country" value="Ghana" required>
+                            </div>
+                        </div>
+
+                        <!-- Contact Information -->
+                        <h5 class="section-title">Contact Information</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">Email *</label>
+                                <input type="email" class="form-control" id="email" placeholder="Enter email address" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Mobile Phone *</label>
+                                <input type="tel" class="form-control" id="mobilePhone" placeholder="Enter mobile phone" required>
+                            </div>
+                        </div>
+
+                        <!-- Account Information -->
+                        <h5 class="section-title">Account Information</h5>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label class="form-label">Account Type *</label>
+                                <select class="form-select" id="accountType" required>
+                                    <option value="">Select Account Type</option>
+                                    <option value="savings">Savings</option>
+                                    <option value="checking">Checking</option>
+                                    <option value="current">Current</option>
+                                    <option value="fixed_deposit">Fixed Deposit</option>
+                                    <option value="loan">Loan</option>
+                                    <option value="credit">Credit</option>
+                                    <option value="investment">Investment</option>
+                                    <option value="business">Business</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Account Ownership *</label>
+                                <select class="form-select" id="accountOwnership" required>
+                                    <option value="">Select Ownership</option>
+                                    <option value="single">Single</option>
+                                    <option value="joint">Joint</option>
+                                    <option value="corporate">Corporate</option>
+                                    <option value="trust">Trust</option>
+                                    <option value="minor">Minor</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Account Number *</label>
+                                <input type="text" class="form-control" id="accountNumber" placeholder="Enter account number" required>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Product Name *</label>
+                                <input type="text" class="form-control" id="productName" placeholder="Enter product name" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Account Branch *</label>
+                                <input type="text" class="form-control" id="accountBranch" placeholder="Enter branch name" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Currency</label>
+                                <select class="form-select" id="accountCurrency">
+                                    <option value="GHS">GHS - Ghana Cedi</option>
+                                    <option value="USD">USD - US Dollar</option>
+                                    <option value="EUR">EUR - Euro</option>
+                                    <option value="GBP">GBP - British Pound</option>
+                                    <option value="JPY">JPY - Japanese Yen</option>
+                                    <option value="CAD">CAD - Canadian Dollar</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Initial Balance</label>
+                                <input type="number" class="form-control" id="accountBalance" placeholder="0.00" min="0" step="0.01">
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-amantin btn-lg me-3">
+                                    <i class="fas fa-save"></i> Create Customer
+                                </button>
+                                <button type="reset" class="btn btn-outline-secondary btn-lg">
+                                    <i class="fas fa-undo"></i> Reset Form
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Import Data Panel -->
+            <div class="tab-pane fade" id="import-panel" role="tabpanel">
+                <div class="import-container">
+                    <h3 class="section-title">
+                        <i class="fas fa-file-excel"></i> Import Data from Excel
+                    </h3>
+                    
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Import Instructions:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>Use the provided Excel templates for proper column structure</li>
+                            <li>Ensure all required fields are filled</li>
+                            <li>Import customers first if you're importing both customers and accounts</li>
+                            <li>Maximum file size: 10MB</li>
+                        </ul>
+                    </div>
+
+                    <div class="row">
+                        <!-- File Upload Section -->
+                        <div class="col-md-8">
+                            <div class="upload-section">
+                                <h5 class="section-title">Upload Excel File</h5>
+                                
+                                <div class="upload-area" id="uploadArea">
+                                    <div class="upload-icon">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                    </div>
+                                    <div class="upload-text">
+                                        <p><strong>Drop your Excel file here</strong></p>
+                                        <p>or click to browse</p>
+                                        <input type="file" id="excelFile" accept=".xlsx,.xls" style="display: none;">
+                                    </div>
+                                </div>
+
+                                <div id="fileInfo" class="file-info" style="display: none;">
+                                    <div class="file-details">
+                                        <i class="fas fa-file-excel"></i>
+                                        <span id="fileName"></span>
+                                        <span id="fileSize"></span>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="importApp.removeFile()">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="import-options mt-3">
+                                    <label class="form-label">Import Type</label>
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="importType" id="importCustomers" value="customers" checked>
+                                                <label class="form-check-label" for="importCustomers">
+                                                    <i class="fas fa-users"></i> Customers Only
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="importType" id="importAccounts" value="accounts">
+                                                <label class="form-check-label" for="importAccounts">
+                                                    <i class="fas fa-university"></i> Accounts Only
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="importType" id="importBoth" value="both">
+                                                <label class="form-check-label" for="importBoth">
+                                                    <i class="fas fa-layer-group"></i> Both
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="import-actions mt-4">
+                                    <button type="button" class="btn btn-amantin btn-lg me-3" onclick="importApp.startImport()" disabled id="importBtn">
+                                        <i class="fas fa-upload"></i> Start Import
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-lg" onclick="importApp.resetImport()">
+                                        <i class="fas fa-undo"></i> Reset
+                                    </button>
+                                </div>
+
+                                <!-- Progress Section -->
+                                <div id="importProgress" class="import-progress" style="display: none;">
+                                    <h6>Import Progress</h6>
+                                    <div class="progress mb-3">
+                                        <div class="progress-bar progress-bar-striped progress-bar-animated" id="progressBar" 
+                                             role="progressbar" style="width: 0%"></div>
+                                    </div>
+                                    <div id="progressText" class="text-center">Preparing import...</div>
+                                </div>
+
+                                <!-- Results Section -->
+                                <div id="importResults" class="import-results" style="display: none;">
+                                    <h6>Import Results</h6>
+                                    <div id="resultsContent"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Templates Section -->
+                        <div class="col-md-4">
+                            <div class="templates-section">
+                                <h5 class="section-title">Download Templates</h5>
+                                <p class="text-muted">Download Excel templates with the correct column structure:</p>
+                                
+                                <div class="template-downloads">
+                                    <div class="template-item">
+                                        <div class="template-icon">
+                                            <i class="fas fa-users"></i>
+                                        </div>
+                                        <div class="template-info">
+                                            <h6>Customers Template</h6>
+                                            <p class="text-muted">Template for importing customer data</p>
+                                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="importApp.downloadTemplate('customers')">
+                                                <i class="fas fa-download"></i> Download
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="template-item">
+                                        <div class="template-icon">
+                                            <i class="fas fa-university"></i>
+                                        </div>
+                                        <div class="template-info">
+                                            <h6>Accounts Template</h6>
+                                            <p class="text-muted">Template for importing account data</p>
+                                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="importApp.downloadTemplate('accounts')">
+                                                <i class="fas fa-download"></i> Download
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mt-4">
+                                    <h6>Import Statistics</h6>
+                                    <div class="stats-grid">
+                                        <div class="stat-item">
+                                            <div class="stat-value" id="totalCustomers">0</div>
+                                            <div class="stat-label">Total Customers</div>
+                                        </div>
+                                        <div class="stat-item">
+                                            <div class="stat-value" id="totalAccounts">0</div>
+                                            <div class="stat-label">Total Accounts</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Panel -->
+            <div class="tab-pane fade" id="analytics-panel" role="tabpanel">
+                <div class="analytics-container">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3 class="section-title">
+                            <i class="fas fa-chart-bar"></i> Customer Analytics Dashboard
+                        </h3>
+                        <a href="/analytics" class="btn btn-outline-primary">
+                            <i class="fas fa-external-link-alt"></i> Full Analytics Dashboard
+                        </a>
+                    </div>
+                    
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Quick Analytics Overview:</strong>
+                        Get insights into customer demographics, account patterns, and behavior trends.
+                        <a href="/analytics" class="alert-link">View detailed analytics dashboard</a> for comprehensive analysis.
+                    </div>
+
+                    <!-- Quick Stats Grid -->
+                    <div class="row mb-4" id="quickStatsGrid">
+                        <!-- Stats will be populated by JavaScript -->
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card analytics-chart-card">
+                                <div class="card-header">
+                                    <h6><i class="fas fa-users"></i> Customer Types</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div style="position: relative; height: 200px;">
+                                        <canvas id="customerTypesQuickChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card analytics-chart-card">
+                                <div class="card-header">
+                                    <h6><i class="fas fa-coins"></i> Currency Distribution</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div style="position: relative; height: 200px;">
+                                        <canvas id="currencyQuickChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <div class="card analytics-chart-card">
+                                <div class="card-header">
+                                    <h6><i class="fas fa-chart-bar"></i> Account Balance Distribution</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div style="position: relative; height: 250px;">
+                                        <canvas id="balanceDistributionQuickChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Key Insights -->
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6><i class="fas fa-lightbulb"></i> Key Customer Insights</h6>
+                                </div>
+                                <div class="card-body" id="quickInsights">
+                                    <!-- Insights will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Details Modal -->
+    <div class="modal fade" id="customerModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-user"></i> Customer Details
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="customerDetails">
+                    <!-- Customer details will be populated here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-amantin" id="editCustomerBtn">Edit Customer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        class CustomerManagement {
+            constructor() {
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.loadInitialData();
+            }
+
+            setupEventListeners() {
+                // Customer type change
+                document.getElementById('customerType').addEventListener('change', (e) => {
+                    this.toggleCustomerFields(e.target.value);
+                });
+
+                // Search form
+                document.getElementById('searchForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.searchCustomers();
+                });
+
+                // Clear search
+                document.getElementById('clearSearch').addEventListener('click', () => {
+                    this.clearSearch();
+                });
+
+                // Create customer form
+                document.getElementById('createCustomerForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.createCustomer();
+                });
+            }
+
+            toggleCustomerFields(customerType) {
+                const personalInfo = document.getElementById('personalInfo');
+                const companyInfo = document.getElementById('companyInfo');
+                const firstName = document.getElementById('firstName');
+                const surname = document.getElementById('surname');
+                const companyName = document.getElementById('companyName');
+                const companyNumber = document.getElementById('companyNumber');
+
+                if (customerType === 'individual') {
+                    personalInfo.style.display = 'block';
+                    companyInfo.style.display = 'none';
+                    firstName.required = true;
+                    surname.required = true;
+                    companyName.required = false;
+                    companyNumber.required = false;
+                } else if (customerType === 'corporate') {
+                    personalInfo.style.display = 'none';
+                    companyInfo.style.display = 'block';
+                    firstName.required = false;
+                    surname.required = false;
+                    companyName.required = true;
+                    companyNumber.required = true;
+                } else {
+                    personalInfo.style.display = 'block';
+                    companyInfo.style.display = 'none';
+                    firstName.required = false;
+                    surname.required = false;
+                    companyName.required = false;
+                    companyNumber.required = false;
+                }
+            }
+
+            async searchCustomers() {
+                const loading = document.getElementById('searchLoading');
+                const tableBody = document.getElementById('customersTableBody');
+                const resultCount = document.getElementById('resultCount');
+
+                loading.style.display = 'block';
+                tableBody.innerHTML = '';
+
+                const searchData = {
+                    customer_type: document.getElementById('searchCustomerType').value,
+                    first_name: document.getElementById('searchFirstName').value,
+                    surname: document.getElementById('searchSurname').value,
+                    email: document.getElementById('searchEmail').value,
+                    account_number: document.getElementById('searchAccountNumber').value,
+                    account_status: document.getElementById('searchAccountStatus').value,
+                    account_branch: document.getElementById('searchBranch').value
+                };
+
+                try {
+                    const response = await fetch('/api/customers/search', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(searchData)
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        this.displaySearchResults(result.customers);
+                        resultCount.textContent = result.customers.length;
+                    } else {
+                        this.showAlert('error', 'Search failed: ' + result.error);
+                    }
+                } catch (error) {
+                    this.showAlert('error', 'Search failed: ' + error.message);
+                } finally {
+                    loading.style.display = 'none';
+                }
+            }
+
+            displaySearchResults(customers) {
+                const tableBody = document.getElementById('customersTableBody');
+                tableBody.innerHTML = '';
+
+                if (customers.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="8" class="text-center">No customers found</td></tr>';
+                    return;
+                }
+
+                customers.forEach(customer => {
+                    const name = customer.customer_type === 'individual' 
+                        ? `${customer.first_name || ''} ${customer.surname || ''}`.trim()
+                        : customer.company_name || '';
+
+                    const row = `
+                        <tr>
+                            <td><span class="badge bg-primary">${customer.customer_type}</span></td>
+                            <td>${name}</td>
+                            <td>${customer.email}</td>
+                            <td>${customer.account_number}</td>
+                            <td>${customer.account_type}</td>
+                            <td><span class="status-badge status-${customer.account_status}">${customer.account_status}</span></td>
+                            <td>${customer.account_currency} ${customer.account_balance}</td>
+                            <td>
+                                <button class="btn btn-sm btn-amantin" onclick="customerApp.viewCustomer('${customer.id}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                    tableBody.insertAdjacentHTML('beforeend', row);
+                });
+            }
+
+            async viewCustomer(customerId) {
+                try {
+                    const response = await fetch(`/api/customers/${customerId}`);
+                    const result = await response.json();
+
+                    if (result.success) {
+                        this.displayCustomerDetails(result.customer);
+                        const modal = new bootstrap.Modal(document.getElementById('customerModal'));
+                        modal.show();
+                    } else {
+                        this.showAlert('error', 'Failed to load customer: ' + result.error);
+                    }
+                } catch (error) {
+                    this.showAlert('error', 'Failed to load customer: ' + error.message);
+                }
+            }
+
+            displayCustomerDetails(customer) {
+                const details = document.getElementById('customerDetails');
+                const name = customer.customer_type === 'individual' 
+                    ? `${customer.first_name || ''} ${customer.middle_name || ''} ${customer.surname || ''}`.trim()
+                    : customer.company_name || '';
+
+                details.innerHTML = `
+                    <div class="customer-details">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="detail-group">
+                                    <div class="detail-label">Customer Type:</div>
+                                    <div class="detail-value">${customer.customer_type}</div>
+                                </div>
+                                <div class="detail-group">
+                                    <div class="detail-label">Name:</div>
+                                    <div class="detail-value">${name}</div>
+                                </div>
+                                <div class="detail-group">
+                                    <div class="detail-label">Email:</div>
+                                    <div class="detail-value">${customer.email}</div>
+                                </div>
+                                <div class="detail-group">
+                                    <div class="detail-label">Phone:</div>
+                                    <div class="detail-value">${customer.mobile_phone}</div>
+                                </div>
+                                <div class="detail-group">
+                                    <div class="detail-label">ID Type:</div>
+                                    <div class="detail-value">${customer.id_type}</div>
+                                </div>
+                                <div class="detail-group">
+                                    <div class="detail-label">ID Number:</div>
+                                    <div class="detail-value">${customer.id_number}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="detail-group">
+                                    <div class="detail-label">Account Number:</div>
+                                    <div class="detail-value">${customer.account_number}</div>
+                                </div>
+                                <div class="detail-group">
+                                    <div class="detail-label">Account Type:</div>
+                                    <div class="detail-value">${customer.account_type}</div>
+                                </div>
+                                <div class="detail-group">
+                                    <div class="detail-label">Product:</div>
+                                    <div class="detail-value">${customer.product_name}</div>
+                                </div>
+                                <div class="detail-group">
+                                    <div class="detail-label">Status:</div>
+                                    <div class="detail-value"><span class="status-badge status-${customer.account_status}">${customer.account_status}</span></div>
+                                </div>
+                                <div class="detail-group">
+                                    <div class="detail-label">Balance:</div>
+                                    <div class="detail-value">${customer.account_currency} ${customer.account_balance}</div>
+                                </div>
+                                <div class="detail-group">
+                                    <div class="detail-label">Branch:</div>
+                                    <div class="detail-value">${customer.account_branch}</div>
+                                </div>
+                            </div>
+                        </div>
+                        ${customer.home_address ? `
+                            <div class="detail-group">
+                                <div class="detail-label">Home Address:</div>
+                                <div class="detail-value">${customer.home_address}</div>
+                            </div>
+                        ` : ''}
+                        ${customer.date_of_birth ? `
+                            <div class="detail-group">
+                                <div class="detail-label">Date of Birth:</div>
+                                <div class="detail-value">${customer.date_of_birth}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            async createCustomer() {
+                const formData = {
+                    customer_type: document.getElementById('customerType').value,
+                    title: document.getElementById('title').value,
+                    first_name: document.getElementById('firstName').value,
+                    middle_name: document.getElementById('middleName').value,
+                    surname: document.getElementById('surname').value,
+                    company_name: document.getElementById('companyName').value,
+                    gender: document.getElementById('gender').value,
+                    id_type: document.getElementById('idType').value,
+                    id_number: document.getElementById('idNumber').value,
+                    company_number: document.getElementById('companyNumber').value,
+                    date_of_birth: document.getElementById('dateOfBirth').value,
+                    home_address: document.getElementById('homeAddress').value,
+                    postal_address: document.getElementById('postalAddress').value,
+                    country: document.getElementById('country').value,
+                    email: document.getElementById('email').value,
+                    mobile_phone: document.getElementById('mobilePhone').value,
+                    account_type: document.getElementById('accountType').value,
+                    account_ownership: document.getElementById('accountOwnership').value,
+                    account_number: document.getElementById('accountNumber').value,
+                    product_name: document.getElementById('productName').value,
+                    account_branch: document.getElementById('accountBranch').value,
+                    account_currency: document.getElementById('accountCurrency').value,
+                    account_balance: document.getElementById('accountBalance').value
+                };
+
+                try {
+                    const response = await fetch('/api/customers', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formData)
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        this.showAlert('success', 'Customer created successfully!');
+                        document.getElementById('createCustomerForm').reset();
+                        this.toggleCustomerFields('');
+                        // Switch to search tab
+                        document.getElementById('search-tab').click();
+                    } else {
+                        this.showAlert('error', 'Failed to create customer: ' + result.error);
+                    }
+                } catch (error) {
+                    this.showAlert('error', 'Failed to create customer: ' + error.message);
+                }
+            }
+
+            clearSearch() {
+                document.getElementById('searchForm').reset();
+                document.getElementById('customersTableBody').innerHTML = '';
+                document.getElementById('resultCount').textContent = '0';
+            }
+
+            loadInitialData() {
+                // Load all customers by default
+                this.searchCustomers();
+            }
+
+            showAlert(type, message) {
+                const alertContainer = document.getElementById('alertContainer');
+                const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+                const icon = type === 'success' ? 'check-circle' : 'exclamation-triangle';
+                
+                alertContainer.innerHTML = `
+                    <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                        <i class="fas fa-${icon}"></i> ${message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                `;
+
+                // Auto-hide after 5 seconds
+                setTimeout(() => {
+                    const alert = alertContainer.querySelector('.alert');
+                    if (alert) {
+                        alert.remove();
+                    }
+                }, 5000);
+            }
+        }
+
+        // Import Management Class
+        class ImportManagement {
+            constructor() {
+                this.selectedFile = null;
+                this.isImporting = false;
+                this.initializeEventListeners();
+                this.loadStatistics();
+            }
+
+            initializeEventListeners() {
+                // File upload area events
+                const uploadArea = document.getElementById('uploadArea');
+                const fileInput = document.getElementById('excelFile');
+
+                uploadArea.addEventListener('click', () => fileInput.click());
+                uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.add('drag-over');
+                });
+                uploadArea.addEventListener('dragleave', () => {
+                    uploadArea.classList.remove('drag-over');
+                });
+                uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.remove('drag-over');
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        this.handleFileSelection(files[0]);
+                    }
+                });
+
+                fileInput.addEventListener('change', (e) => {
+                    if (e.target.files.length > 0) {
+                        this.handleFileSelection(e.target.files[0]);
+                    }
+                });
+
+                // Import type radio buttons
+                document.querySelectorAll('input[name="importType"]').forEach(radio => {
+                    radio.addEventListener('change', this.updateImportButton.bind(this));
+                });
+            }
+
+            handleFileSelection(file) {
+                // Validate file type
+                const validTypes = ['.xlsx', '.xls'];
+                const fileExtension = file.name.toLowerCase().slice(file.name.lastIndexOf('.'));
+                
+                if (!validTypes.includes(fileExtension)) {
+                    customerApp.showAlert('error', 'Please select a valid Excel file (.xlsx or .xls)');
+                    return;
+                }
+
+                // Validate file size (10MB limit)
+                const maxSize = 10 * 1024 * 1024; // 10MB in bytes
+                if (file.size > maxSize) {
+                    customerApp.showAlert('error', 'File size exceeds 10MB limit');
+                    return;
+                }
+
+                this.selectedFile = file;
+                this.displayFileInfo(file);
+                this.updateImportButton();
+            }
+
+            displayFileInfo(file) {
+                const fileInfo = document.getElementById('fileInfo');
+                const fileName = document.getElementById('fileName');
+                const fileSize = document.getElementById('fileSize');
+
+                fileName.textContent = file.name;
+                fileSize.textContent = this.formatFileSize(file.size);
+                
+                document.getElementById('uploadArea').style.display = 'none';
+                fileInfo.style.display = 'block';
+            }
+
+            removeFile() {
+                this.selectedFile = null;
+                document.getElementById('uploadArea').style.display = 'block';
+                document.getElementById('fileInfo').style.display = 'none';
+                document.getElementById('excelFile').value = '';
+                this.updateImportButton();
+            }
+
+            updateImportButton() {
+                const importBtn = document.getElementById('importBtn');
+                const hasFile = this.selectedFile !== null;
+                const hasImportType = document.querySelector('input[name="importType"]:checked') !== null;
+                
+                importBtn.disabled = !hasFile || !hasImportType || this.isImporting;
+            }
+
+            async startImport() {
+                if (!this.selectedFile) {
+                    customerApp.showAlert('error', 'Please select a file to import');
+                    return;
+                }
+
+                const importType = document.querySelector('input[name="importType"]:checked').value;
+                if (!importType) {
+                    customerApp.showAlert('error', 'Please select an import type');
+                    return;
+                }
+
+                this.isImporting = true;
+                this.updateImportButton();
+                this.showProgress();
+
+                try {
+                    const formData = new FormData();
+                    formData.append('file', this.selectedFile);
+                    formData.append('import_type', importType);
+
+                    const response = await fetch('/api/import', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        this.showResults(result);
+                        customerApp.showAlert('success', 'Import completed successfully!');
+                        this.loadStatistics(); // Refresh statistics
+                    } else {
+                        customerApp.showAlert('error', 'Import failed: ' + result.error);
+                        this.hideProgress();
+                    }
+                } catch (error) {
+                    customerApp.showAlert('error', 'Import failed: ' + error.message);
+                    this.hideProgress();
+                } finally {
+                    this.isImporting = false;
+                    this.updateImportButton();
+                }
+            }
+
+            showProgress() {
+                const progressDiv = document.getElementById('importProgress');
+                const progressBar = document.getElementById('progressBar');
+                const progressText = document.getElementById('progressText');
+                
+                progressDiv.style.display = 'block';
+                
+                // Simulate progress
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 20;
+                    if (progress > 90) progress = 90;
+                    
+                    progressBar.style.width = progress + '%';
+                    
+                    if (progress < 30) {
+                        progressText.textContent = 'Reading Excel file...';
+                    } else if (progress < 60) {
+                        progressText.textContent = 'Validating data...';
+                    } else if (progress < 90) {
+                        progressText.textContent = 'Importing to database...';
+                    }
+                }, 500);
+
+                // Store interval for cleanup
+                this.progressInterval = interval;
+            }
+
+            hideProgress() {
+                if (this.progressInterval) {
+                    clearInterval(this.progressInterval);
+                }
+                document.getElementById('importProgress').style.display = 'none';
+            }
+
+            showResults(result) {
+                if (this.progressInterval) {
+                    clearInterval(this.progressInterval);
+                }
+
+                const progressBar = document.getElementById('progressBar');
+                const progressText = document.getElementById('progressText');
+                const resultsDiv = document.getElementById('importResults');
+                const resultsContent = document.getElementById('resultsContent');
+
+                // Complete progress
+                progressBar.style.width = '100%';
+                progressText.textContent = 'Import completed!';
+
+                // Show results
+                let resultHtml = '<div class="alert alert-success"><i class="fas fa-check-circle"></i> Import completed successfully!</div>';
+                
+                if (result.summary) {
+                    resultHtml += '<div class="row">';
+                    
+                    if (result.summary.customers) {
+                        resultHtml += `
+                            <div class="col-md-6">
+                                <div class="result-card">
+                                    <h6><i class="fas fa-users"></i> Customers</h6>
+                                    <p>Imported: <strong>${result.summary.customers.imported || 0}</strong></p>
+                                    <p>Skipped: <strong>${result.summary.customers.skipped || 0}</strong></p>
+                                    <p>Errors: <strong>${result.summary.customers.errors || 0}</strong></p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+                    if (result.summary.accounts) {
+                        resultHtml += `
+                            <div class="col-md-6">
+                                <div class="result-card">
+                                    <h6><i class="fas fa-university"></i> Accounts</h6>
+                                    <p>Imported: <strong>${result.summary.accounts.imported || 0}</strong></p>
+                                    <p>Skipped: <strong>${result.summary.accounts.skipped || 0}</strong></p>
+                                    <p>Errors: <strong>${result.summary.accounts.errors || 0}</strong></p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+                    resultHtml += '</div>';
+                }
+
+                if (result.errors && result.errors.length > 0) {
+                    resultHtml += '<div class="alert alert-warning mt-3">';
+                    resultHtml += '<h6><i class="fas fa-exclamation-triangle"></i> Warnings/Errors</h6>';
+                    resultHtml += '<ul class="mb-0">';
+                    result.errors.slice(0, 5).forEach(error => {
+                        resultHtml += `<li>${error}</li>`;
+                    });
+                    if (result.errors.length > 5) {
+                        resultHtml += `<li>... and ${result.errors.length - 5} more</li>`;
+                    }
+                    resultHtml += '</ul></div>';
+                }
+
+                resultsContent.innerHTML = resultHtml;
+                resultsDiv.style.display = 'block';
+
+                // Hide progress after a delay
+                setTimeout(() => {
+                    this.hideProgress();
+                }, 3000);
+            }
+
+            resetImport() {
+                this.removeFile();
+                document.getElementById('importCustomers').checked = true;
+                this.hideProgress();
+                document.getElementById('importResults').style.display = 'none';
+                customerApp.clearAlerts();
+            }
+
+            async downloadTemplate(type) {
+                try {
+                    const response = await fetch(`/api/template/${type}`);
+                    if (response.ok) {
+                        const blob = await response.blob();
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `${type}_template.xlsx`;
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                        
+                        customerApp.showAlert('success', `${type.charAt(0).toUpperCase() + type.slice(1)} template downloaded successfully!`);
+                    } else {
+                        customerApp.showAlert('error', 'Failed to download template');
+                    }
+                } catch (error) {
+                    customerApp.showAlert('error', 'Failed to download template: ' + error.message);
+                }
+            }
+
+            async loadStatistics() {
+                try {
+                    const response = await fetch('/api/statistics');
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        document.getElementById('totalCustomers').textContent = result.customers || 0;
+                        document.getElementById('totalAccounts').textContent = result.accounts || 0;
+                    }
+                } catch (error) {
+                    console.error('Failed to load statistics:', error);
+                }
+            }
+
+            formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+        }
+
+        // Initialize the applications
+        const customerApp = new CustomerManagement();
+        const importApp = new ImportManagement();
+
+        // Add clearAlerts method to customerApp
+        customerApp.clearAlerts = function() {
+            const alertContainer = document.getElementById('alertContainer');
+            alertContainer.innerHTML = '';
+        };
+
+        // Quick Analytics Class
+        class QuickAnalytics {
+            constructor() {
+                this.charts = {};
+                this.colors = {
+                    primary: '#2c3e50',
+                    secondary: '#3498db',
+                    success: '#27ae60',
+                    warning: '#f39c12',
+                    danger: '#e74c3c'
+                };
+                this.analyticsLoaded = false;
+            }
+
+            async loadQuickAnalytics() {
+                if (this.analyticsLoaded) return;
+
+                try {
+                    const response = await fetch('/api/analytics/dashboard');
+                    const result = await response.json();
+
+                    if (result.success) {
+                        this.renderQuickStats(result.data.summary);
+                        this.renderQuickCharts(result.data);
+                        this.renderQuickInsights(result.data);
+                        this.analyticsLoaded = true;
+                    } else {
+                        console.error('Failed to load analytics:', result.error);
+                    }
+                } catch (error) {
+                    console.error('Failed to load analytics:', error);
+                }
+            }
+
+            renderQuickStats(summary) {
+                if (!summary) return;
+
+                const quickStatsGrid = document.getElementById('quickStatsGrid');
+                const stats = [
+                    {
+                        label: 'Total Customers',
+                        value: this.formatNumber(summary.total_customers || 0),
+                        icon: 'fas fa-users'
+                    },
+                    {
+                        label: 'Total Accounts', 
+                        value: this.formatNumber(summary.total_accounts || 0),
+                        icon: 'fas fa-university'
+                    },
+                    {
+                        label: 'Total AUM',
+                        value: this.formatCurrency(summary.total_aum || 0),
+                        icon: 'fas fa-chart-line'
+                    },
+                    {
+                        label: 'Avg Balance',
+                        value: this.formatCurrency(summary.avg_balance_per_account || 0),
+                        icon: 'fas fa-dollar-sign'
+                    }
+                ];
+
+                quickStatsGrid.innerHTML = stats.map(stat => `
+                    <div class="col-md-3">
+                        <div class="quick-stat-card">
+                            <div class="quick-stat-icon">
+                                <i class="${stat.icon}"></i>
+                            </div>
+                            <div class="quick-stat-value">${stat.value}</div>
+                            <div class="quick-stat-label">${stat.label}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            renderQuickCharts(data) {
+                if (data.demographics && data.demographics.customer_types) {
+                    this.renderCustomerTypesChart(data.demographics.customer_types);
+                }
+
+                if (data.accounts && data.accounts.currencies) {
+                    this.renderCurrencyChart(data.accounts.currencies);
+                }
+
+                if (data.accounts && data.accounts.balance_ranges) {
+                    this.renderBalanceDistributionChart(data.accounts.balance_ranges);
+                }
+            }
+
+            renderCustomerTypesChart(customerTypes) {
+                const ctx = document.getElementById('customerTypesQuickChart');
+                if (!ctx) return;
+
+                if (this.charts.customerTypesQuick) {
+                    this.charts.customerTypesQuick.destroy();
+                }
+
+                this.charts.customerTypesQuick = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(customerTypes),
+                        datasets: [{
+                            data: Object.values(customerTypes),
+                            backgroundColor: [
+                                this.colors.primary,
+                                this.colors.secondary,
+                                this.colors.success,
+                                this.colors.warning,
+                                this.colors.danger
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 15,
+                                    font: {
+                                        size: 11
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            renderCurrencyChart(currencies) {
+                const ctx = document.getElementById('currencyQuickChart');
+                if (!ctx) return;
+
+                if (this.charts.currencyQuick) {
+                    this.charts.currencyQuick.destroy();
+                }
+
+                this.charts.currencyQuick = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: currencies.map(c => c.currency),
+                        datasets: [{
+                            data: currencies.map(c => c.count),
+                            backgroundColor: [
+                                this.colors.success,
+                                this.colors.secondary,
+                                this.colors.warning,
+                                this.colors.danger
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 15,
+                                    font: {
+                                        size: 11
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            renderBalanceDistributionChart(balanceRanges) {
+                const ctx = document.getElementById('balanceDistributionQuickChart');
+                if (!ctx) return;
+
+                if (this.charts.balanceDistributionQuick) {
+                    this.charts.balanceDistributionQuick.destroy();
+                }
+
+                this.charts.balanceDistributionQuick = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(balanceRanges),
+                        datasets: [{
+                            label: 'Accounts',
+                            data: Object.values(balanceRanges),
+                            backgroundColor: this.colors.warning + '80'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    font: {
+                                        size: 11
+                                    }
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    font: {
+                                        size: 10
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            renderQuickInsights(data) {
+                const quickInsights = document.getElementById('quickInsights');
+                if (!quickInsights || !data.summary) return;
+
+                const insights = [];
+                const summary = data.summary;
+
+                if (summary.total_customers > 0) {
+                    insights.push({
+                        type: 'success',
+                        icon: 'fas fa-users',
+                        text: `You have ${this.formatNumber(summary.total_customers)} active customers`
+                    });
+                }
+
+                if (summary.total_aum > 0) {
+                    insights.push({
+                        type: 'info',
+                        icon: 'fas fa-chart-line',
+                        text: `Total AUM: ${this.formatCurrency(summary.total_aum)}`
+                    });
+                }
+
+                if (summary.primary_customer_type) {
+                    insights.push({
+                        type: 'warning',
+                        icon: 'fas fa-user-tie',
+                        text: `Primary customer type: ${summary.primary_customer_type}`
+                    });
+                }
+
+                quickInsights.innerHTML = insights.map(insight => `
+                    <div class="insight-item-quick">
+                        <div class="insight-icon-quick ${insight.type}">
+                            <i class="${insight.icon}"></i>
+                        </div>
+                        <div>${insight.text}</div>
+                    </div>
+                `).join('');
+            }
+
+            formatNumber(num) {
+                if (!num) return '0';
+                return new Intl.NumberFormat().format(num);
+            }
+
+            formatCurrency(amount) {
+                if (!amount) return 'GHS 0';
+                return `GHS ${new Intl.NumberFormat().format(Math.round(amount))}`;
+            }
+        }
+
+        // Initialize Quick Analytics
+        const quickAnalytics = new QuickAnalytics();
+
+        // Load analytics when analytics tab is shown
+        document.getElementById('analytics-tab').addEventListener('click', function() {
+            setTimeout(() => {
+                quickAnalytics.loadQuickAnalytics();
+            }, 100);
+        });
+    </script>
+</body>
+</html>

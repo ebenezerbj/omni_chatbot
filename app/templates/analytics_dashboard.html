@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - Amantin Financial Services</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --amantin-primary: #2c3e50;
+            --amantin-secondary: #3498db;
+            --amantin-success: #27ae60;
+            --amantin-warning: #f39c12;
+            --amantin-danger: #e74c3c;
+            --amantin-light: #f8f9fa;
+        }
+
+        body {
+            background-color: var(--amantin-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--amantin-primary), var(--amantin-secondary));
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+            color: white !important;
+        }
+
+        .main-container {
+            margin-top: 2rem;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--amantin-secondary), var(--amantin-primary));
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 1.25rem;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #ffffff, #f8f9fa);
+            border-left: 5px solid var(--amantin-secondary);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--amantin-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 1rem 0;
+        }
+
+        .chart-container-small {
+            position: relative;
+            height: 200px;
+            margin: 1rem 0;
+        }
+
+        .insight-item {
+            background: #ffffff;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .insight-item:hover {
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            transform: translateX(5px);
+        }
+
+        .insight-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .insight-icon.success {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--amantin-success);
+        }
+
+        .insight-icon.warning {
+            background: rgba(243, 156, 18, 0.1);
+            color: var(--amantin-warning);
+        }
+
+        .insight-icon.info {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--amantin-secondary);
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .refresh-btn {
+            background: linear-gradient(135deg, var(--amantin-secondary), var(--amantin-primary));
+            border: none;
+            color: white;
+            border-radius: 25px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+            color: white;
+        }
+
+        .analytics-nav {
+            background: white;
+            border-radius: 15px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .analytics-nav .nav-link {
+            border-radius: 10px;
+            margin: 0 0.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .analytics-nav .nav-link.active {
+            background: linear-gradient(135deg, var(--amantin-secondary), var(--amantin-primary));
+            color: white;
+        }
+
+        .analytics-nav .nav-link:not(.active) {
+            color: var(--amantin-primary);
+        }
+
+        .analytics-nav .nav-link:not(.active):hover {
+            background: rgba(52, 152, 219, 0.1);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .trend-indicator {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .trend-up {
+            color: var(--amantin-success);
+        }
+
+        .trend-down {
+            color: var(--amantin-danger);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <img src="{{ url_for('static', filename='amantin_logo.png') }}" alt="Amantin" height="32" class="me-2">
+                Amantin Financial Services - Analytics Dashboard
+            </a>
+            <div class="ms-auto">
+                <button class="btn refresh-btn me-2" onclick="refreshDashboard()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+                <a href="/" class="btn btn-outline-light me-2">
+                    <i class="fas fa-comments"></i> Chat
+                </a>
+                <a href="/customer_management" class="btn btn-outline-light">
+                    <i class="fas fa-users"></i> Customers
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container main-container">
+        <!-- Loading Spinner -->
+        <div id="loadingSpinner" class="loading-spinner">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading analytics...</span>
+            </div>
+            <p class="mt-2">Analyzing customer data and behavior...</p>
+        </div>
+
+        <!-- Success/Error Messages -->
+        <div id="alertContainer"></div>
+
+        <!-- Analytics Navigation -->
+        <div class="analytics-nav">
+            <ul class="nav nav-pills" id="analyticsNav" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="overview-tab" data-bs-toggle="pill" data-bs-target="#overview" type="button" role="tab">
+                        <i class="fas fa-tachometer-alt"></i> Overview
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="demographics-tab" data-bs-toggle="pill" data-bs-target="#demographics" type="button" role="tab">
+                        <i class="fas fa-users"></i> Demographics
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="accounts-tab" data-bs-toggle="pill" data-bs-target="#accounts" type="button" role="tab">
+                        <i class="fas fa-university"></i> Accounts
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="behavior-tab" data-bs-toggle="pill" data-bs-target="#behavior" type="button" role="tab">
+                        <i class="fas fa-chart-line"></i> Behavior
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="financial-tab" data-bs-toggle="pill" data-bs-target="#financial" type="button" role="tab">
+                        <i class="fas fa-dollar-sign"></i> Financial
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="analyticsTabContent">
+            <!-- Overview Tab -->
+            <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                <!-- KPI Grid -->
+                <div class="kpi-grid" id="kpiGrid">
+                    <!-- KPIs will be populated by JavaScript -->
+                </div>
+
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-comments"></i> Conversation Trends (Last 30 Days)</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="conversationTrendChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-lightbulb"></i> Key Insights</h5>
+                            </div>
+                            <div class="card-body" id="keyInsights">
+                                <!-- Insights will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Demographics Tab -->
+            <div class="tab-pane fade" id="demographics" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-pie-chart"></i> Customer Types</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container-small">
+                                    <canvas id="customerTypesChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-venus-mars"></i> Gender Distribution</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container-small">
+                                    <canvas id="genderChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-birthday-cake"></i> Age Groups</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container-small">
+                                    <canvas id="ageGroupsChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-globe"></i> Geographic Distribution</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container-small">
+                                    <canvas id="geographicChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accounts Tab -->
+            <div class="tab-pane fade" id="accounts" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-chart-bar"></i> Account Categories</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="accountCategoriesChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-coins"></i> Currency Distribution</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container-small">
+                                    <canvas id="currencyChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-money-bill-wave"></i> Balance Distribution</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container-small">
+                                    <canvas id="balanceDistributionChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Behavior Tab -->
+            <div class="tab-pane fade" id="behavior" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-user-clock"></i> Customer Engagement</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container-small">
+                                    <canvas id="engagementChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-layer-group"></i> Account Ownership</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container-small">
+                                    <canvas id="accountOwnershipChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-clock"></i> Peak Activity Hours</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container-small">
+                                    <canvas id="hourlyActivityChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Financial Tab -->
+            <div class="tab-pane fade" id="financial" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-chart-area"></i> Assets Under Management by Category</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="aumByCategoryChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-trophy"></i> Financial Metrics</h5>
+                            </div>
+                            <div class="card-body" id="financialMetrics">
+                                <!-- Financial metrics will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-trending-up"></i> Growth Trends</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container-small">
+                                    <canvas id="growthTrendsChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        class AnalyticsDashboard {
+            constructor() {
+                this.charts = {};
+                this.data = null;
+                this.colors = {
+                    primary: '#2c3e50',
+                    secondary: '#3498db',
+                    success: '#27ae60',
+                    warning: '#f39c12',
+                    danger: '#e74c3c',
+                    info: '#17a2b8',
+                    light: '#f8f9fa'
+                };
+                this.init();
+            }
+
+            async init() {
+                await this.loadDashboardData();
+                this.renderKPIs();
+                this.renderCharts();
+                this.renderInsights();
+            }
+
+            async loadDashboardData() {
+                try {
+                    this.showLoading(true);
+                    const response = await fetch('/api/analytics/dashboard');
+                    const result = await response.json();
+
+                    if (result.success) {
+                        this.data = result.data;
+                        this.showAlert('success', 'Analytics loaded successfully!');
+                    } else {
+                        this.showAlert('error', 'Failed to load analytics: ' + result.error);
+                    }
+                } catch (error) {
+                    this.showAlert('error', 'Failed to load analytics: ' + error.message);
+                } finally {
+                    this.showLoading(false);
+                }
+            }
+
+            renderKPIs() {
+                if (!this.data || !this.data.summary) return;
+
+                const kpiGrid = document.getElementById('kpiGrid');
+                const summary = this.data.summary;
+
+                const kpis = [
+                    {
+                        label: 'Total Customers',
+                        value: this.formatNumber(summary.total_customers),
+                        icon: 'fas fa-users',
+                        color: 'primary'
+                    },
+                    {
+                        label: 'Total Accounts',
+                        value: this.formatNumber(summary.total_accounts),
+                        icon: 'fas fa-university',
+                        color: 'secondary'
+                    },
+                    {
+                        label: 'Total AUM',
+                        value: this.formatCurrency(summary.total_aum),
+                        icon: 'fas fa-chart-line',
+                        color: 'success'
+                    },
+                    {
+                        label: 'Avg Balance',
+                        value: this.formatCurrency(summary.avg_balance_per_account),
+                        icon: 'fas fa-dollar-sign',
+                        color: 'warning'
+                    }
+                ];
+
+                kpiGrid.innerHTML = kpis.map(kpi => `
+                    <div class="metric-card">
+                        <div class="d-flex align-items-center">
+                            <div class="insight-icon ${kpi.color} me-3">
+                                <i class="${kpi.icon}"></i>
+                            </div>
+                            <div>
+                                <div class="metric-value">${kpi.value}</div>
+                                <div class="metric-label">${kpi.label}</div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            renderCharts() {
+                if (!this.data) return;
+
+                // Conversation trend chart
+                if (this.data.conversations && this.data.conversations.daily_conversations) {
+                    this.renderConversationTrendChart();
+                }
+
+                // Demographics charts
+                if (this.data.demographics) {
+                    this.renderCustomerTypesChart();
+                    this.renderGenderChart();
+                    this.renderAgeGroupsChart();
+                    this.renderGeographicChart();
+                }
+
+                // Account charts
+                if (this.data.accounts) {
+                    this.renderAccountCategoriesChart();
+                    this.renderCurrencyChart();
+                    this.renderBalanceDistributionChart();
+                }
+
+                // Behavior charts
+                if (this.data.behavior) {
+                    this.renderEngagementChart();
+                    this.renderAccountOwnershipChart();
+                }
+
+                if (this.data.conversations) {
+                    this.renderHourlyActivityChart();
+                }
+
+                // Financial charts
+                if (this.data.financial) {
+                    this.renderAUMByCategoryChart();
+                    this.renderGrowthTrendsChart();
+                    this.renderFinancialMetrics();
+                }
+            }
+
+            renderConversationTrendChart() {
+                const ctx = document.getElementById('conversationTrendChart');
+                if (!ctx) return;
+
+                const data = this.data.conversations.daily_conversations || [];
+                
+                if (this.charts.conversationTrend) {
+                    this.charts.conversationTrend.destroy();
+                }
+
+                this.charts.conversationTrend = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.map(d => d.date),
+                        datasets: [{
+                            label: 'Conversations',
+                            data: data.map(d => d.count),
+                            borderColor: this.colors.secondary,
+                            backgroundColor: this.colors.secondary + '20',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
+            renderCustomerTypesChart() {
+                const ctx = document.getElementById('customerTypesChart');
+                if (!ctx) return;
+
+                const data = this.data.demographics.customer_types || {};
+                
+                if (this.charts.customerTypes) {
+                    this.charts.customerTypes.destroy();
+                }
+
+                this.charts.customerTypes = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(data),
+                        datasets: [{
+                            data: Object.values(data),
+                            backgroundColor: [
+                                this.colors.primary,
+                                this.colors.secondary,
+                                this.colors.success,
+                                this.colors.warning,
+                                this.colors.danger
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+
+            renderGenderChart() {
+                const ctx = document.getElementById('genderChart');
+                if (!ctx) return;
+
+                const data = this.data.demographics.gender_distribution || {};
+                
+                if (this.charts.gender) {
+                    this.charts.gender.destroy();
+                }
+
+                this.charts.gender = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: Object.keys(data),
+                        datasets: [{
+                            data: Object.values(data),
+                            backgroundColor: [
+                                this.colors.secondary,
+                                this.colors.success,
+                                this.colors.warning
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+
+            renderAgeGroupsChart() {
+                const ctx = document.getElementById('ageGroupsChart');
+                if (!ctx) return;
+
+                const data = this.data.demographics.age_groups || {};
+                
+                if (this.charts.ageGroups) {
+                    this.charts.ageGroups.destroy();
+                }
+
+                this.charts.ageGroups = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(data),
+                        datasets: [{
+                            label: 'Customers',
+                            data: Object.values(data),
+                            backgroundColor: this.colors.primary + '80'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+
+            renderGeographicChart() {
+                const ctx = document.getElementById('geographicChart');
+                if (!ctx) return;
+
+                const data = this.data.demographics.geographic_distribution || {};
+                
+                if (this.charts.geographic) {
+                    this.charts.geographic.destroy();
+                }
+
+                this.charts.geographic = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(data),
+                        datasets: [{
+                            data: Object.values(data),
+                            backgroundColor: [
+                                this.colors.success,
+                                this.colors.secondary,
+                                this.colors.warning,
+                                this.colors.danger,
+                                this.colors.info
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+
+            renderAccountCategoriesChart() {
+                const ctx = document.getElementById('accountCategoriesChart');
+                if (!ctx) return;
+
+                const data = this.data.accounts.account_types || [];
+                
+                if (this.charts.accountCategories) {
+                    this.charts.accountCategories.destroy();
+                }
+
+                this.charts.accountCategories = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.map(d => d.category),
+                        datasets: [
+                            {
+                                label: 'Account Count',
+                                data: data.map(d => d.count),
+                                backgroundColor: this.colors.secondary + '80',
+                                yAxisID: 'y'
+                            },
+                            {
+                                label: 'Total Balance',
+                                data: data.map(d => d.total_balance),
+                                backgroundColor: this.colors.success + '80',
+                                type: 'line',
+                                yAxisID: 'y1'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                grid: {
+                                    drawOnChartArea: false,
+                                },
+                            }
+                        }
+                    }
+                });
+            }
+
+            renderCurrencyChart() {
+                const ctx = document.getElementById('currencyChart');
+                if (!ctx) return;
+
+                const data = this.data.accounts.currencies || [];
+                
+                if (this.charts.currency) {
+                    this.charts.currency.destroy();
+                }
+
+                this.charts.currency = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: data.map(d => d.currency),
+                        datasets: [{
+                            data: data.map(d => d.count),
+                            backgroundColor: [
+                                this.colors.success,
+                                this.colors.secondary,
+                                this.colors.warning,
+                                this.colors.danger
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+
+            renderBalanceDistributionChart() {
+                const ctx = document.getElementById('balanceDistributionChart');
+                if (!ctx) return;
+
+                const data = this.data.accounts.balance_ranges || {};
+                
+                if (this.charts.balanceDistribution) {
+                    this.charts.balanceDistribution.destroy();
+                }
+
+                this.charts.balanceDistribution = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(data),
+                        datasets: [{
+                            label: 'Accounts',
+                            data: Object.values(data),
+                            backgroundColor: this.colors.warning + '80'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+
+            renderEngagementChart() {
+                const ctx = document.getElementById('engagementChart');
+                if (!ctx) return;
+
+                const data = this.data.behavior.engagement_levels || {};
+                
+                if (this.charts.engagement) {
+                    this.charts.engagement.destroy();
+                }
+
+                this.charts.engagement = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(data).map(key => key.replace('_', ' ')),
+                        datasets: [{
+                            data: Object.values(data),
+                            backgroundColor: [
+                                this.colors.danger,
+                                this.colors.warning,
+                                this.colors.secondary,
+                                this.colors.success
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+
+            renderAccountOwnershipChart() {
+                const ctx = document.getElementById('accountOwnershipChart');
+                if (!ctx) return;
+
+                const data = this.data.behavior.account_ownership_patterns || {};
+                
+                if (this.charts.accountOwnership) {
+                    this.charts.accountOwnership.destroy();
+                }
+
+                this.charts.accountOwnership = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(data).map(key => key.replace('_', ' ')),
+                        datasets: [{
+                            label: 'Customers',
+                            data: Object.values(data),
+                            backgroundColor: this.colors.primary + '80'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+
+            renderHourlyActivityChart() {
+                const ctx = document.getElementById('hourlyActivityChart');
+                if (!ctx) return;
+
+                const data = this.data.conversations.hourly_distribution || {};
+                
+                if (this.charts.hourlyActivity) {
+                    this.charts.hourlyActivity.destroy();
+                }
+
+                const hours = Array.from({length: 24}, (_, i) => i);
+                const values = hours.map(hour => data[hour] || 0);
+
+                this.charts.hourlyActivity = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: hours.map(h => `${h}:00`),
+                        datasets: [{
+                            label: 'Conversations',
+                            data: values,
+                            borderColor: this.colors.info,
+                            backgroundColor: this.colors.info + '20',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+
+            renderAUMByCategoryChart() {
+                const ctx = document.getElementById('aumByCategoryChart');
+                if (!ctx) return;
+
+                const data = this.data.financial.aum_by_category || [];
+                
+                if (this.charts.aumByCategory) {
+                    this.charts.aumByCategory.destroy();
+                }
+
+                this.charts.aumByCategory = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.map(d => d.category),
+                        datasets: [{
+                            label: 'AUM',
+                            data: data.map(d => d.aum),
+                            backgroundColor: this.colors.success + '80'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                ticks: {
+                                    callback: function(value) {
+                                        return dashboard.formatCurrency(value);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            renderGrowthTrendsChart() {
+                const ctx = document.getElementById('growthTrendsChart');
+                if (!ctx) return;
+
+                const data = this.data.financial.growth_trends || [];
+                
+                if (this.charts.growthTrends) {
+                    this.charts.growthTrends.destroy();
+                }
+
+                this.charts.growthTrends = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.map(d => d.month),
+                        datasets: [
+                            {
+                                label: 'New Accounts',
+                                data: data.map(d => d.new_accounts),
+                                borderColor: this.colors.secondary,
+                                yAxisID: 'y'
+                            },
+                            {
+                                label: 'New Balance',
+                                data: data.map(d => d.new_balance),
+                                borderColor: this.colors.success,
+                                yAxisID: 'y1'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                grid: {
+                                    drawOnChartArea: false,
+                                },
+                            }
+                        }
+                    }
+                });
+            }
+
+            renderFinancialMetrics() {
+                const container = document.getElementById('financialMetrics');
+                if (!container || !this.data.financial) return;
+
+                const financial = this.data.financial;
+                
+                container.innerHTML = `
+                    <div class="metric-card mb-3">
+                        <div class="metric-value">${this.formatCurrency(financial.total_aum)}</div>
+                        <div class="metric-label">Total AUM</div>
+                    </div>
+                    <div class="metric-card mb-3">
+                        <div class="metric-value">${this.formatCurrency(financial.average_balance)}</div>
+                        <div class="metric-label">Average Balance</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">${this.formatNumber(financial.total_accounts)}</div>
+                        <div class="metric-label">Total Accounts</div>
+                    </div>
+                `;
+            }
+
+            renderInsights() {
+                const container = document.getElementById('keyInsights');
+                if (!container || !this.data) return;
+
+                const insights = [];
+
+                // Generate insights based on data
+                if (this.data.summary) {
+                    const summary = this.data.summary;
+                    
+                    if (summary.total_customers > 0) {
+                        insights.push({
+                            type: 'success',
+                            icon: 'fas fa-users',
+                            text: `You have ${this.formatNumber(summary.total_customers)} active customers`
+                        });
+                    }
+
+                    if (summary.total_aum > 0) {
+                        insights.push({
+                            type: 'info',
+                            icon: 'fas fa-chart-line',
+                            text: `Total assets under management: ${this.formatCurrency(summary.total_aum)}`
+                        });
+                    }
+
+                    if (summary.primary_customer_type) {
+                        insights.push({
+                            type: 'warning',
+                            icon: 'fas fa-user-tie',
+                            text: `Primary customer type: ${summary.primary_customer_type}`
+                        });
+                    }
+                }
+
+                container.innerHTML = insights.map(insight => `
+                    <div class="insight-item">
+                        <div class="d-flex align-items-center">
+                            <div class="insight-icon ${insight.type}">
+                                <i class="${insight.icon}"></i>
+                            </div>
+                            <div>${insight.text}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            formatNumber(num) {
+                if (!num) return '0';
+                return new Intl.NumberFormat().format(num);
+            }
+
+            formatCurrency(amount) {
+                if (!amount) return 'GHS 0';
+                return `GHS ${new Intl.NumberFormat().format(Math.round(amount))}`;
+            }
+
+            showLoading(show) {
+                const spinner = document.getElementById('loadingSpinner');
+                if (spinner) {
+                    spinner.style.display = show ? 'block' : 'none';
+                }
+            }
+
+            showAlert(type, message) {
+                const alertContainer = document.getElementById('alertContainer');
+                const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+                const icon = type === 'success' ? 'check-circle' : 'exclamation-triangle';
+                
+                alertContainer.innerHTML = `
+                    <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                        <i class="fas fa-${icon}"></i> ${message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                `;
+
+                setTimeout(() => {
+                    const alert = alertContainer.querySelector('.alert');
+                    if (alert) {
+                        alert.remove();
+                    }
+                }, 5000);
+            }
+        }
+
+        async function refreshDashboard() {
+            dashboard = new AnalyticsDashboard();
+        }
+
+        // Initialize dashboard
+        let dashboard = new AnalyticsDashboard();
+    </script>
+</body>
+</html>

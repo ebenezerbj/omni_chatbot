@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chat Debug Test</title>
+</head>
+<body>
+    <h1>Chat Debug Test</h1>
+    <button id="testStartConversation">Test Start Conversation</button>
+    <button id="testSendMessage">Test Send Message</button>
+    <div id="results"></div>
+
+    <script>
+        let conversationId = null;
+        
+        document.getElementById('testStartConversation').onclick = async function() {
+            try {
+                const response = await fetch('/api/start_conversation', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({})
+                });
+                
+                const data = await response.json();
+                conversationId = data.conversation_id;
+                document.getElementById('results').innerHTML += `<p>Start Conversation: ${JSON.stringify(data)}</p>`;
+            } catch (error) {
+                document.getElementById('results').innerHTML += `<p>Error: ${error}</p>`;
+            }
+        };
+        
+        document.getElementById('testSendMessage').onclick = async function() {
+            if (!conversationId) {
+                alert('Start conversation first!');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({
+                        message: 'Hello test message',
+                        conversation_id: conversationId
+                    })
+                });
+                
+                const data = await response.json();
+                document.getElementById('results').innerHTML += `<p>Chat Response: ${JSON.stringify(data)}</p>`;
+            } catch (error) {
+                document.getElementById('results').innerHTML += `<p>Error: ${error}</p>`;
+            }
+        };
+    </script>
+</body>
+</html>

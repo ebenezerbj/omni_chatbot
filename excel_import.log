@@ -1,0 +1,65 @@
+2025-09-19 22:35:19,231 - INFO - Database connection closed
+2025-09-19 22:38:43,426 - INFO - Sample Excel files generated:
+2025-09-19 22:38:43,426 - INFO -    - .\sample_customers.xlsx
+2025-09-19 22:38:43,426 - INFO -    - .\sample_accounts.xlsx
+2025-09-19 22:38:50,635 - INFO - Database connection established
+2025-09-19 22:38:50,636 - INFO - Reading customers from sample_customers.xlsx, sheet: Sheet1
+2025-09-19 22:38:50,815 - ERROR - Customer import failed: Worksheet named 'Sheet1' not found
+2025-09-19 22:38:50,818 - INFO - Database connection closed
+2025-09-19 22:39:14,357 - INFO - Database connection established
+2025-09-19 22:39:14,357 - INFO - Reading customers from sample_customers.xlsx, sheet: Customers
+2025-09-19 22:39:14,540 - INFO - Found 3 customer records
+2025-09-19 22:39:14,540 - INFO - Available columns: ['customer_id', 'first_name', 'surname', 'email', 'phone_number', 'date_of_birth', 'gender', 'address', 'city', 'region', 'postal_code', 'id_type', 'id_number', 'occupation', 'employer', 'monthly_income']
+2025-09-19 22:39:14,640 - ERROR - Failed to import customer at row 2: (1054, "Unknown column 'customer_number' in 'field list'")
+2025-09-19 22:39:14,641 - ERROR - Failed to import customer at row 3: (1054, "Unknown column 'customer_number' in 'field list'")
+2025-09-19 22:39:14,642 - ERROR - Failed to import customer at row 4: (1054, "Unknown column 'customer_number' in 'field list'")
+2025-09-19 22:39:14,646 - INFO - Customer import completed: 0 successful, 3 failed
+2025-09-19 22:39:14,646 - INFO - Reading accounts from sample_accounts.xlsx, sheet: Accounts
+2025-09-19 22:39:14,652 - INFO - Found 4 account records
+2025-09-19 22:39:14,652 - INFO - Available columns: ['account_id', 'account_number', 'title', 'category', 'customer_name', 'customer_id', 'account_officer', 'alt_acct_id', 'online_actual_bal', 'inactiv_marker', 'co_code', 'sms_subscribe', 'currency_code']
+2025-09-19 22:39:14,652 - WARNING - Could not find customer for account at row 2
+2025-09-19 22:39:14,653 - WARNING - Could not find customer for account at row 3
+2025-09-19 22:39:14,653 - WARNING - Could not find customer for account at row 4
+2025-09-19 22:39:14,653 - WARNING - Could not find customer for account at row 5
+2025-09-19 22:39:14,653 - INFO - Account import completed: 0 successful, 4 failed
+2025-09-19 22:40:10,060 - INFO - Database connection established
+2025-09-19 22:40:10,066 - INFO - Reading customers from sample_customers.xlsx, sheet: Customers
+2025-09-19 22:40:10,268 - INFO - Found 3 customer records
+2025-09-19 22:40:10,268 - INFO - Available columns: ['customer_id', 'first_name', 'surname', 'email', 'phone_number', 'date_of_birth', 'gender', 'address', 'city', 'region', 'postal_code', 'id_type', 'id_number', 'occupation', 'employer', 'monthly_income']
+2025-09-19 22:40:10,335 - INFO - Customer import completed: 3 successful, 0 failed
+2025-09-19 22:40:10,335 - INFO - Reading accounts from sample_accounts.xlsx, sheet: Accounts
+2025-09-19 22:40:10,343 - INFO - Found 4 account records
+2025-09-19 22:40:10,343 - INFO - Available columns: ['account_id', 'account_number', 'title', 'category', 'customer_name', 'customer_id', 'account_officer', 'alt_acct_id', 'online_actual_bal', 'inactiv_marker', 'co_code', 'sms_subscribe', 'currency_code']
+2025-09-19 22:40:10,344 - ERROR - Failed to import account at row 2: (1054, "Unknown column 'ledger_balance' in 'field list'")
+2025-09-19 22:40:10,345 - ERROR - Failed to import account at row 3: (1054, "Unknown column 'ledger_balance' in 'field list'")
+2025-09-19 22:40:10,346 - ERROR - Failed to import account at row 4: (1054, "Unknown column 'ledger_balance' in 'field list'")
+2025-09-19 22:40:10,346 - ERROR - Failed to import account at row 5: (1054, "Unknown column 'ledger_balance' in 'field list'")
+2025-09-19 22:40:10,347 - INFO - Account import completed: 0 successful, 4 failed
+2025-09-19 22:40:10,350 - INFO - Database connection closed
+2025-09-19 22:40:38,416 - INFO - Database connection established
+2025-09-19 22:40:38,416 - INFO - Reading accounts from sample_accounts.xlsx, sheet: Accounts
+2025-09-19 22:40:38,599 - INFO - Found 4 account records
+2025-09-19 22:40:38,599 - INFO - Available columns: ['account_id', 'account_number', 'title', 'category', 'customer_name', 'customer_id', 'account_officer', 'alt_acct_id', 'online_actual_bal', 'inactiv_marker', 'co_code', 'sms_subscribe', 'currency_code']
+2025-09-19 22:40:38,600 - WARNING - Could not find customer for account at row 2
+2025-09-19 22:40:38,600 - WARNING - Could not find customer for account at row 3
+2025-09-19 22:40:38,600 - WARNING - Could not find customer for account at row 4
+2025-09-19 22:40:38,600 - WARNING - Could not find customer for account at row 5
+2025-09-19 22:40:38,601 - INFO - Account import completed: 0 successful, 4 failed
+2025-09-19 22:40:38,609 - INFO - Database connection closed
+2025-09-19 22:40:54,287 - INFO - Database connection established
+2025-09-19 22:40:54,290 - INFO - Reading customers from sample_customers.xlsx, sheet: Customers
+2025-09-19 22:40:54,472 - INFO - Found 3 customer records
+2025-09-19 22:40:54,472 - INFO - Available columns: ['customer_id', 'first_name', 'surname', 'email', 'phone_number', 'date_of_birth', 'gender', 'address', 'city', 'region', 'postal_code', 'id_type', 'id_number', 'occupation', 'employer', 'monthly_income']
+2025-09-19 22:40:54,481 - ERROR - Failed to import customer at row 2: (1062, "Duplicate entry 'AMC00000001' for key 'customers.account_number'")
+2025-09-19 22:40:54,483 - ERROR - Failed to import customer at row 3: (1062, "Duplicate entry 'AMC00000002' for key 'customers.account_number'")
+2025-09-19 22:40:54,484 - ERROR - Failed to import customer at row 4: (1062, "Duplicate entry 'AMC00000003' for key 'customers.account_number'")
+2025-09-19 22:40:54,488 - INFO - Customer import completed: 0 successful, 3 failed
+2025-09-19 22:40:54,489 - INFO - Reading accounts from sample_accounts.xlsx, sheet: Accounts
+2025-09-19 22:40:54,495 - INFO - Found 4 account records
+2025-09-19 22:40:54,496 - INFO - Available columns: ['account_id', 'account_number', 'title', 'category', 'customer_name', 'customer_id', 'account_officer', 'alt_acct_id', 'online_actual_bal', 'inactiv_marker', 'co_code', 'sms_subscribe', 'currency_code']
+2025-09-19 22:40:54,496 - WARNING - Could not find customer for account at row 2
+2025-09-19 22:40:54,496 - WARNING - Could not find customer for account at row 3
+2025-09-19 22:40:54,497 - WARNING - Could not find customer for account at row 4
+2025-09-19 22:40:54,497 - WARNING - Could not find customer for account at row 5
+2025-09-19 22:40:54,497 - INFO - Account import completed: 0 successful, 4 failed
+2025-09-19 22:40:54,498 - INFO - Database connection closed

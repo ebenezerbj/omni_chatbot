@@ -1,0 +1,37 @@
+{
+  "bank_urls": [
+    {
+      "url": "https://amankacombank.com",
+      "description": "Main page",
+      "added_at": "2025-09-20T05:43:52.681712",
+      "enabled": true,
+      "last_scraped": "2025-09-20T05:47:48.660208",
+      "scrape_success": true
+    },
+    {
+      "url": "https://amankacombank.com/products.php",
+      "description": "products and services page",
+      "added_at": "2025-09-20T05:45:54.229930",
+      "enabled": true,
+      "last_scraped": "2025-09-20T05:47:50.542149",
+      "scrape_success": true
+    },
+    {
+      "url": "https://amankacombank.com/aboutus.php",
+      "description": "about us page",
+      "added_at": "2025-09-20T05:46:45.449082",
+      "enabled": true,
+      "last_scraped": null,
+      "scrape_success": true
+    }
+  ],
+  "scraping_settings": {
+    "max_pages": 20,
+    "cache_duration_hours": 1,
+    "enabled": true,
+    "auto_scrape": true,
+    "scrape_frequency_hours": 24
+  },
+  "last_updated": "2025-09-20T05:47:58.196171",
+  "created_at": "2025-09-20T05:36:38.549616"
+}
