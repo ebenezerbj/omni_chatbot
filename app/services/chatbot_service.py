@@ -28,6 +28,9 @@ class ChatbotService:
         self.bank_knowledge = BankKnowledgeService()  # Add comprehensive bank knowledge
         self.web_scraper = WebScraperService()  # Add web scraping capability
         # Use app's database service when available
+        
+        # Voice integration flag
+        self.voice_enabled = True
         self.conversation_context = {}
         self.escalation_triggers = {
             'frustration_keywords': ['angry', 'frustrated', 'terrible', 'horrible', 'useless', 'hate'],
@@ -1819,4 +1822,119 @@ Your PIN is the last 4 digits of your registered phone number.""",
         except Exception as e:
             current_app.logger.error(f"Error handling branch ATM inquiry: {e}")
             return None
+
+    def optimize_response_for_voice(self, response_text: str, is_voice_input: bool = False) -> str:
+        """
+        Optimize response text for voice output
+        Makes responses more conversational and voice-friendly
+        """
+        if not is_voice_input:
+            return response_text
+        
+        # Remove markdown formatting for voice
+        import re
+        
+        # Remove markdown bold/italic
+        response_text = re.sub(r'\*\*(.*?)\*\*', r'\1', response_text)
+        response_text = re.sub(r'\*(.*?)\*', r'\1', response_text)
+        
+        # Remove markdown links but keep text
+        response_text = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', response_text)
+        
+        # Convert bullet points to spoken format
+        response_text = re.sub(r'^\s*[•·▪▫◦‣⁃]\s*', 'First, ', response_text, flags=re.MULTILINE)
+        response_text = re.sub(r'\n\s*[•·▪▫◦‣⁃]\s*', '. Next, ', response_text)
+        
+        # Convert numbered lists to spoken format
+        response_text = re.sub(r'^\s*(\d+)\.\s*', r'Number \1: ', response_text, flags=re.MULTILINE)
+        
+        # Banking-specific voice optimizations
+        banking_voice_replacements = {
+            'ATM': 'A T M',
+            'PIN': 'P I N',
+            'API': 'A P I',
+            'SMS': 'S M S',
+            'USD': 'U S Dollars',
+            'EUR': 'Euros',
+            'GBP': 'British Pounds',
+            'CEO': 'C E O',
+            'CFO': 'C F O',
+            'KYC': 'Know Your Customer',
+            'AML': 'Anti Money Laundering',
+            'SWIFT': 'Swift',
+            'IBAN': 'I B A N',
+            '24/7': 'twenty four seven',
+            '24x7': 'twenty four by seven',
+            'Q1': 'first quarter',
+            'Q2': 'second quarter',
+            'Q3': 'third quarter',
+            'Q4': 'fourth quarter'
+        }
+        
+        for abbrev, spoken_form in banking_voice_replacements.items():
+            response_text = re.sub(r'\b' + re.escape(abbrev) + r'\b', spoken_form, response_text, flags=re.IGNORECASE)
+        
+        # Add conversational elements for voice
+        if response_text and not response_text.endswith('.'):
+            response_text += '.'
+        
+        # Add voice-friendly transitions
+        if 'How can I help' in response_text or 'What can I do' in response_text:
+            response_text = response_text.replace('How can I help', 'How may I assist')
+        
+        # Clean up extra whitespace
+        response_text = re.sub(r'\s+', ' ', response_text).strip()
+        
+        return response_text
+
+    def get_response_with_voice_optimization(self, user_input: str, user_id: str = None, 
+                                           conversation_id: str = None, session_id: str = None,
+                                           is_voice_input: bool = False) -> Dict:
+        """
+        Get chatbot response with voice optimization
+        
+        Args:
+            user_input: The user's message
+            user_id: User identifier
+            conversation_id: Conversation identifier
+            session_id: Session identifier
+            is_voice_input: Whether input was from voice recognition
+            
+        Returns:
+            Dict with response and voice optimization flags
+        """
+        # Get standard response
+        response = self.process_user_message(user_input, user_id, conversation_id, session_id)
+        
+        if response['success']:
+            # Optimize response for voice if needed
+            if is_voice_input:
+                original_message = response['message']
+                optimized_message = self.optimize_response_for_voice(original_message, is_voice_input)
+                
+                response.update({
+                    'message': optimized_message,
+                    'original_message': original_message,
+                    'is_voice_optimized': True,
+                    'voice_ready': True
+                })
+            else:
+                response.update({
+                    'is_voice_optimized': False,
+                    'voice_ready': False
+                })
+        
+        return response
+
+    def create_voice_friendly_greeting(self) -> str:
+        """Create a voice-friendly greeting message"""
+        greetings = [
+            "Hello! Welcome to Amantin Kasei Banking. I'm your virtual assistant, ready to help with all your banking needs. How may I assist you today?",
+            "Good day! This is your Amantin Kasei Banking assistant. I'm here to help with account inquiries, transactions, loans, and more. What can I do for you?",
+            "Welcome to Amantin Kasei Banking services. I'm your A I assistant, available to help with your financial questions and banking needs. How can I help you today?",
+            "Hello and welcome! I'm your Amantin Kasei Banking virtual assistant. Whether you need account information, loan details, or general banking help, I'm here for you. What would you like to know?"
+        ]
+        
+        import random
+        return random.choice(greetings)
 

@@ -12,6 +12,7 @@ from app.models import db
 from app.services.database_service import DatabaseService
 from app.services.chatbot_service import ChatbotService
 from app.services.nlp_service import NLPService
+from app.services.voice_service import VoiceService, create_voice_routes
 
 def create_app():
     app = Flask(__name__, 
@@ -35,6 +36,9 @@ def create_app():
     # Add alias for compatibility
     app.db_service = app.database_service
     
+    # Initialize Voice Service
+    app.voice_service = VoiceService()
+    
     # Register blueprints
     from app.routes.main_routes import main_bp
     from app.routes.api_routes import api_bp
@@ -43,6 +47,9 @@ def create_app():
     app.register_blueprint(main_bp)
     app.register_blueprint(api_bp, url_prefix='/api')
     app.register_blueprint(admin_bp, url_prefix='/admin')
+    
+    # Register voice routes
+    create_voice_routes(app, app.voice_service)
     
     return app
 
